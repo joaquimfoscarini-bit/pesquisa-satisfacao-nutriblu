@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex, nofollow">
+<title>Implantação · Pesquisa de Satisfação | NutriBlu</title>
+<style>
+:root{
+  --verde:#5aa585; --verde2:#4f9a7d; --laranja:#eea254; --creme:#0f1713; --creme2:#1d2a23;
+  --tinta:#f1f3ef; --mudo:#b0bcb4; --linha:rgba(255,255,255,.14); --ruim:#e66767; --branco:#17221c;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;background:var(--creme);color:var(--tinta);line-height:1.4}
+header{background:#1a3a2d;border-bottom:1px solid var(--linha);color:#fff;padding:22px 32px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+header h1{font-size:1.35rem;font-weight:600;letter-spacing:.2px}
+header p{font-size:.85rem;opacity:.75;margin-top:2px}
+.brand img{height:34px;display:block;margin-bottom:8px}
+main{max-width:1500px;margin:0 auto;padding:24px 32px 60px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-bottom:22px}
+.kpi{background:var(--branco);border:1px solid var(--linha);border-radius:10px;padding:16px 18px}
+.kpi small{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.8px;color:var(--mudo);margin-bottom:6px}
+.kpi strong{font-size:1.9rem;font-weight:600;color:var(--verde)}
+.kpi span{font-size:.8rem;color:var(--mudo);margin-left:6px}
+.kpi.dest{background:#1f4e3d;border-color:#2d6a54}
+.kpi.dest small,.kpi.dest span{color:#cfe0d8}.kpi.dest strong{color:#fff}.kpi.dest strong{color:#fff}
+.bar{height:6px;background:var(--creme2);border-radius:4px;overflow:hidden;margin-top:10px}
+.kpi.dest .bar{background:rgba(255,255,255,.2)}
+.bar i{display:block;height:100%;background:var(--laranja);border-radius:4px;transition:width .3s}
+.etapas{background:var(--branco);border:1px solid var(--linha);border-radius:10px;padding:18px 20px;margin-bottom:22px}
+.etapas h2,.tabela h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.9px;color:var(--mudo);font-weight:600;margin-bottom:14px}
+.etapa-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px 24px}
+.et .topo{display:flex;justify-content:space-between;font-size:.88rem;margin-bottom:6px}
+.et .topo b{font-weight:600}.et .topo em{font-style:normal;color:var(--mudo)}
+.et .bar{margin-top:0;height:8px}
+.et .bar i{background:var(--verde2)}
+.filtros{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.filtros input,.filtros select{font:inherit;font-size:.88rem;padding:8px 12px;border:1px solid var(--linha);border-radius:8px;background:var(--branco);color:var(--tinta)}
+.filtros input{min-width:230px}
+.btn{font:inherit;font-size:.84rem;padding:8px 14px;border:1px solid var(--verde);background:var(--branco);color:var(--verde);border-radius:8px;cursor:pointer}
+.btn:hover{background:var(--verde2);color:#0f1713}
+.btn.sol{background:#3f8a6c;border-color:#3f8a6c;color:#fff}.btn.sol:hover{background:#4f9a7d;color:#fff}
+.esp{flex:1}
+.tabela{background:var(--branco);border:1px solid var(--linha);border-radius:10px;overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:1100px}
+th{font-size:.7rem;text-transform:uppercase;letter-spacing:.7px;color:var(--mudo);font-weight:600;text-align:center;padding:12px 8px;background:var(--creme);border-bottom:1px solid var(--linha);position:sticky;top:0}
+th:first-child,td:first-child{text-align:left;padding-left:20px}
+td{padding:10px 8px;border-bottom:1px solid var(--creme2);text-align:center;font-size:.9rem;vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tr.grupo td{background:var(--creme2);text-align:left;font-size:.72rem;text-transform:uppercase;letter-spacing:.9px;color:var(--verde);font-weight:700;padding:8px 20px}
+.un{font-weight:600}.un small{display:block;font-weight:400;font-size:.74rem;color:var(--mudo)}
+.chk{width:30px;height:30px;border-radius:8px;border:1.5px solid var(--linha);background:var(--branco);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-size:.95rem;color:transparent;transition:.15s}
+.chk:hover{border-color:var(--verde2)}
+.chk.on{background:#3f8a6c;border-color:#4f9a7d;color:#fff}
+.dt{display:block;font-size:.66rem;color:var(--mudo);margin-top:3px;height:12px}
+.prog{display:flex;align-items:center;gap:8px;min-width:130px}
+.prog .bar{flex:1;margin:0;height:7px}
+.prog .bar i{background:var(--laranja)}
+.prog.full .bar i{background:var(--verde2)}
+.prog b{font-size:.8rem;min-width:36px;text-align:right}
+.tag{display:inline-block;font-size:.7rem;padding:3px 9px;border-radius:20px;font-weight:600;white-space:nowrap}
+.tag.nao{background:#3a1a18;color:#f6b9b9}.tag.and{background:#3a2a14;color:#f3cf9c}.tag.ok{background:#1d3a2c;color:#8fd0b0}
+td.obs input{width:100%;min-width:170px;font:inherit;font-size:.8rem;border:1px solid transparent;border-radius:6px;padding:6px 8px;background:transparent;color:var(--tinta)}
+td.obs input:hover,td.obs input:focus{border-color:var(--linha);background:var(--creme2);outline:0}
+.rm{border:0;background:none;color:var(--mudo);cursor:pointer;font-size:1rem;opacity:.4}.rm:hover{opacity:1;color:var(--ruim)}
+.vazio{padding:40px;text-align:center;color:var(--mudo)}
+footer{margin-top:16px;font-size:.76rem;color:var(--mudo);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#login{position:fixed;inset:0;background:var(--creme);display:flex;align-items:center;justify-content:center;z-index:50}
+#login form{background:var(--branco);border:1px solid var(--linha);border-radius:12px;padding:30px 32px;width:min(380px,92vw);box-shadow:0 10px 40px rgba(0,0,0,.5)}
+#login h2{color:var(--verde);font-size:1.15rem;margin-bottom:4px}#login p{font-size:.84rem;color:var(--mudo);margin-bottom:18px}
+#login input{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--linha);border-radius:8px;margin-bottom:12px}
+#login .btn{width:100%;padding:10px}#lerr{color:var(--ruim);font-size:.82rem;min-height:18px;margin-bottom:8px}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ruim);color:#fff;padding:10px 18px;border-radius:8px;font-size:.85rem;display:none;z-index:60}
+@media print{#login,#toast{display:none!important}header .acoes,.filtros,.rm,footer{display:none}body{background:#fff}main{padding:10px}.tabela{overflow:visible}table{min-width:0}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="brand"><img src="logo-white.png?v=3" alt="NutriBlu Gastronomia Empresarial" onerror="this.style.display='none'"></div>
+    <h1>Implantação da Pesquisa de Satisfação</h1>
+    <p id="atualizado">Acompanhamento por unidade</p>
+  </div>
+  <div class="acoes"><button class="btn" id="bRef" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.5)">Atualizar</button> <button class="btn" id="bSair" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.5)">Sair</button></div>
+</header>
+<div id="login"><form id="fLogin"><h2>Acesso da gestão</h2><p>Implantação da Pesquisa de Satisfação</p>
+<input type="password" id="senha" placeholder="Senha de acesso" autocomplete="current-password" required><div id="lerr"></div><button class="btn sol" type="submit">Entrar</button></form></div>
+<div id="toast"></div>
+
+<main>
+  <section class="kpis" id="kpis"></section>
+  <section class="etapas"><h2>Avanço por etapa</h2><div class="etapa-grid" id="etapas"></div></section>
+
+  <div class="filtros">
+    <input id="busca" type="search" placeholder="Buscar unidade…">
+    <select id="fGrupo"><option value="">Todos os grupos</option></select>
+    <select id="fStatus">
+      <option value="">Todas as situações</option>
+      <option value="nao">Não iniciada</option>
+      <option value="and">Em andamento</option>
+      <option value="ok">Concluída</option>
+    </select>
+    <select id="fPend"><option value="">Qualquer pendência</option></select>
+    <span class="esp"></span>
+    <button class="btn" id="bCsv">Exportar CSV</button>
+    <button class="btn" onclick="window.print()">Imprimir</button>
+  </div>
+
+  <section class="tabela">
+    <table>
+      <thead><tr id="thead"></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+    <div class="vazio" id="vazio" hidden>Nenhuma unidade encontrada com esses filtros.</div>
+  </section>
+
+  <footer>
+    <span>Clique em cada quadro para marcar a etapa como concluída — a data fica registrada automaticamente.</span>
+    <span>Dados salvos no banco da pesquisa: qualquer pessoa da gestão, em qualquer computador, vê o mesmo painel.</span>
+  </footer>
+</main>
+
+<script>
+const ETAPAS=[
+  {k:'tripe',n:'Tripé'},{k:'a4',n:'Display A4'},{k:'a3',n:'Display A3'},
+  {k:'qr',n:'QR disponível'},{k:'teste',n:'Pesquisa testada'},{k:'treino',n:'Gestora treinada'}
+];
+const SB='https://yfbmpvmavjwuedphyrsa.supabase.co', KEY='sb_publishable_El4pVOVKRzPZE4IbzOZvyA_fmdIhEbQ';
+const TRANSP=['pierim','work-intima','villa-textil','villa-pomerode','hospital-santo-antonio','zeus-cd','zeus-ri','segurimax','marp','kraft','becker'];
+const grupoDe=sl=>sl.startsWith('cremer')?'Cremer':sl.startsWith('rohden')?'Rohden':TRANSP.includes(sl)?'Transportada':'Unidades fixas';
+const ORDEM=['Cremer','Rohden','Unidades fixas','Transportada'];
+let estado={unidades:[],atualizado:null};
+let token=sessionStorage.getItem('impl_token')||'';
+
+async function rpc(fn,args){
+  const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(args)});
+  const j=await r.json().catch(()=>null);
+  if(!r.ok){const m=(j&&j.message)||'Erro ao comunicar com o banco.';if(/Sessão/.test(m))sair();throw new Error(m)}
+  return j;
+}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',4000)}
+function sair(){token='';sessionStorage.removeItem('impl_token');document.getElementById('login').style.display='flex'}
+async function carregar(){
+  const d=await rpc('admin_impl_list',{p_token:token});
+  estado.unidades=d.map(x=>({id:x.unit_id,slug:x.slug,nome:x.name,grupo:grupoDe(x.slug),etapas:x.etapas||{},obs:x.obs||''}))
+    .sort((a,b)=>ORDEM.indexOf(a.grupo)-ORDEM.indexOf(b.grupo)||a.nome.localeCompare(b.nome,'pt-BR'));
+  estado.atualizado=new Date().toISOString();
+  document.getElementById('login').style.display='none';
+  preencherFiltros();desenhar();
+}
+document.getElementById('fLogin').onsubmit=async e=>{
+  e.preventDefault();const err=document.getElementById('lerr');err.textContent='';
+  try{
+    const r=await rpc('admin_login',{p_pass:document.getElementById('senha').value});
+    if(!r.ok){err.textContent=r.message;return}
+    token=r.token;sessionStorage.setItem('impl_token',token);document.getElementById('senha').value='';await carregar();
+  }catch(x){err.textContent=x.message}
+};
+document.getElementById('bSair').onclick=sair;
+document.getElementById('bRef').onclick=()=>carregar().catch(x=>toast(x.message));
+
+const feitas=u=>ETAPAS.filter(e=>u.etapas[e.k]).length;
+const status=u=>{const f=feitas(u);return f===0?'nao':f===ETAPAS.length?'ok':'and'};
+const fmt=d=>d?new Date(d).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):'';
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+function desenhar(){
+  const U=estado.unidades, N=U.length, T=ETAPAS.length;
+  const tot=U.reduce((a,u)=>a+feitas(u),0);
+  const pct=N?Math.round(tot/(N*T)*100):0;
+  const conc=U.filter(u=>status(u)==='ok').length, and=U.filter(u=>status(u)==='and').length, nao=U.filter(u=>status(u)==='nao').length;
+  document.getElementById('kpis').innerHTML=
+    `<div class="kpi dest"><small>Implantação geral</small><strong>${pct}%</strong><span>${tot} de ${N*T} etapas</span><div class="bar"><i style="width:${pct}%"></i></div></div>
+     <div class="kpi"><small>Unidades concluídas</small><strong>${conc}</strong><span>de ${N}</span></div>
+     <div class="kpi"><small>Em andamento</small><strong>${and}</strong><span>unidades</span></div>
+     <div class="kpi"><small>Não iniciadas</small><strong>${nao}</strong><span>unidades</span></div>`;
+  document.getElementById('etapas').innerHTML=ETAPAS.map(e=>{
+    const c=U.filter(u=>u.etapas[e.k]).length,p=N?Math.round(c/N*100):0;
+    return`<div class="et"><div class="topo"><b>${e.n}</b><em>${c}/${N} · ${p}%</em></div><div class="bar"><i style="width:${p}%"></i></div></div>`}).join('');
+  document.getElementById('thead').innerHTML='<th>Unidade</th>'+ETAPAS.map(e=>`<th>${e.n}</th>`).join('')+'<th>Progresso</th><th>Situação</th><th>Observação</th>';
+  const q=document.getElementById('busca').value.trim().toLowerCase();
+  const fg=document.getElementById('fGrupo').value, fs=document.getElementById('fStatus').value, fp=document.getElementById('fPend').value;
+  const lista=U.filter(u=>(!q||u.nome.toLowerCase().includes(q))&&(!fg||u.grupo===fg)&&(!fs||status(u)===fs)&&(!fp||!u.etapas[fp]));
+  const grupos=ORDEM.filter(g=>lista.some(u=>u.grupo===g));
+  let h='';
+  grupos.forEach(g=>{
+    const doG=lista.filter(u=>u.grupo===g);
+    h+=`<tr class="grupo"><td colspan="${T+4}">${esc(g)} · ${doG.filter(u=>status(u)==='ok').length}/${doG.length} concluídas</td></tr>`;
+    doG.forEach(u=>{
+      const f=feitas(u),p=Math.round(f/T*100),s=status(u);
+      h+=`<tr><td class="un">${esc(u.nome)}</td>`+
+        ETAPAS.map(e=>`<td><button class="chk ${u.etapas[e.k]?'on':''}" data-id="${u.id}" data-k="${e.k}" title="${e.n}">✓</button><span class="dt">${fmt(u.etapas[e.k])}</span></td>`).join('')+
+        `<td><div class="prog ${s==='ok'?'full':''}"><div class="bar"><i style="width:${p}%"></i></div><b>${f}/${T}</b></div></td>
+         <td><span class="tag ${s}">${{nao:'Não iniciada',and:'Em andamento',ok:'Concluída'}[s]}</span></td>
+         <td class="obs"><input data-obs="${u.id}" maxlength="500" value="${esc(u.obs)}" placeholder="Anotar…"></td></tr>`;
+    });
+  });
+  document.getElementById('tbody').innerHTML=h;
+  document.getElementById('vazio').hidden=lista.length>0;
+  document.getElementById('atualizado').textContent='Atualizado em '+new Date(estado.atualizado).toLocaleString('pt-BR');
+}
+function preencherFiltros(){
+  const sel=document.getElementById('fGrupo'),cur=sel.value;
+  sel.innerHTML='<option value="">Todos os grupos</option>'+ORDEM.filter(g=>estado.unidades.some(u=>u.grupo===g)).map(x=>`<option ${x===cur?'selected':''}>${esc(x)}</option>`).join('');
+  const fp=document.getElementById('fPend');
+  if(fp.options.length<2)fp.innerHTML+=ETAPAS.map(e=>`<option value="${e.k}">Sem: ${e.n}</option>`).join('');
+}
+document.getElementById('tbody').addEventListener('click',async e=>{
+  const b=e.target.closest('.chk');if(!b)return;
+  const u=estado.unidades.find(x=>x.id===b.dataset.id),k=b.dataset.k,antes=u.etapas[k];
+  u.etapas[k]=antes?null:new Date().toISOString();desenhar();
+  try{u.etapas=await rpc('admin_impl_set',{p_token:token,p_unit:u.id,p_etapa:k,p_done:!antes});desenhar()}
+  catch(x){u.etapas[k]=antes;desenhar();toast('Não salvou: '+x.message)}
+});
+document.getElementById('tbody').addEventListener('change',async e=>{
+  const id=e.target.dataset.obs;if(!id)return;
+  const u=estado.unidades.find(x=>x.id===id);u.obs=e.target.value;
+  try{await rpc('admin_impl_obs',{p_token:token,p_unit:id,p_obs:u.obs})}catch(x){toast('Não salvou: '+x.message)}
+});
+['busca','fGrupo','fStatus','fPend'].forEach(id=>document.getElementById(id).addEventListener('input',desenhar));
+function baixar(nome,txt,tipo){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:tipo}));a.download=nome;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)}
+document.getElementById('bCsv').onclick=()=>{
+  const l=[['Unidade','Grupo',...ETAPAS.map(e=>e.n),'Progresso','Situação','Observação']];
+  estado.unidades.forEach(u=>l.push([u.nome,u.grupo,...ETAPAS.map(e=>u.etapas[e.k]?new Date(u.etapas[e.k]).toLocaleDateString('pt-BR'):''),feitas(u)+'/'+ETAPAS.length,{nao:'Não iniciada',and:'Em andamento',ok:'Concluída'}[status(u)],u.obs]));
+  baixar('implantacao-pesquisa.csv','\ufeff'+l.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\r\n'),'text/csv;charset=utf-8');
+};
+setInterval(()=>{if(token&&document.visibilityState==='visible'&&!document.activeElement.matches('input'))carregar().catch(()=>{})},60000);
+if(token)carregar().catch(()=>sair());
+</script>
+</body>
+</html>
