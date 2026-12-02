@@ -270,7 +270,7 @@ async function tabComments(){
       <div class="f"><label>Avaliação</label><select id="cr"><option value="">Todas</option>${RATINGS.map(r=>`<option value="${r.v}">${r.e} ${r.t}</option>`).join("")}</select></div>
       <div class="muted f" style="margin-left:auto">${list.length} comentário${list.length===1?"":"s"}</div></div>
     ${list.length?list.map(c=>{const r=R(c.rating);return`<div class="cm" id="cm-${c.id}">
-      <div class="top"><div class="who"><b>${esc(c.name)}</b><span>${c.anonymous?"Sem cadastro":"Mat. "+esc(c.matricula)} · ${esc(c.unit)} · ${fd(c.date)}</span></div><span class="rchip" style="--c:${r.c}">${r.e} ${r.t}</span></div>
+      <div class="top"><div class="who"><b>${esc(c.name)}</b><span>${c.anonymous?"Sem cadastro":"Mat. "+esc(c.matricula)} · ${esc(c.unit)} · ${fd(c.date)}${c.turno?" · "+esc(c.turno):""}</span></div><span class="rchip" style="--c:${r.c}">${r.e} ${r.t}</span></div>
       <div class="bubble">${c.comment?esc(c.comment):`<span class="muted">(só foto)</span>`}${c.photo?`<a href="${SB_URL}/storage/v1/object/public/comment-photos/${esc(c.photo)}" target="_blank" rel="noopener"><img class="cph" src="${SB_URL}/storage/v1/object/public/comment-photos/${esc(c.photo)}" alt="Foto anexada ao comentário" loading="lazy"></a>`:""}</div>
       ${c.replies.map(x=>`<div class="rep"><small>Resposta enviada · ${fdt(x.created_at)} ${x.read?"· ✓ lida":"· não lida"}</small>${esc(x.message)}</div>`).join("")}
       <div class="rf"><textarea id="rt-${c.id}" maxlength="1000" placeholder="Escreva a resposta que o participante verá na pesquisa..."></textarea><button class="btn sm" onclick="sendReply('${c.id}')">Responder</button></div></div>`}).join(""):`<div class="empty">Nenhum comentário para este filtro. 🎉</div>`}</div>`;

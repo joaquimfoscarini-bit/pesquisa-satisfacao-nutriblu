@@ -58,6 +58,9 @@ textarea{min-height:110px;resize:vertical}
 .check{display:flex;gap:10px;align-items:flex-start;margin-top:16px;font-size:13.5px;color:var(--muted)}
 .check input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--green)}
 .err{background:var(--wash-r);border:1px solid var(--wash-r-bd);color:var(--wash-r-ink);padding:12px 14px;border-radius:12px;margin-top:14px;font-size:14px}
+.tchips{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 16px}
+.tchip{border:2px solid var(--line,#d9d2c0);background:#fff;border-radius:999px;padding:11px 16px;font:inherit;font-weight:600;cursor:pointer;min-height:44px}
+.tchip.sel{background:var(--green,#2f5d3a);border-color:var(--green,#2f5d3a);color:#fff}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .opt{border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:16px 8px 14px;text-align:center;cursor:pointer;font:inherit;color:var(--ink);transition:all .15s;position:relative}
 .opt .e{font-size:38px;line-height:1;display:block;margin-bottom:8px;filter:grayscale(.55);transition:filter .15s,transform .15s}
@@ -129,6 +132,23 @@ const codeOk = () => { try { return localStorage.getItem(CODE_MONTH_KEY) === cur
 const savedCode = () => { try { return localStorage.getItem(CODE_VAL_KEY) || ""; } catch(e){ return ""; } };
 const setCodeOk = c => { try { localStorage.setItem(CODE_MONTH_KEY, curMonth()); localStorage.setItem(CODE_VAL_KEY, c); } catch(e){} };
 const clearCode = () => { try { localStorage.removeItem(CODE_MONTH_KEY); localStorage.removeItem(CODE_VAL_KEY); } catch(e){} };
+
+/* ---------- Turno da refeição ---------- */
+const TURNOS = ["1º Turno","2º Turno","3º Turno","Horário Administrativo"];
+const asksTurno = () => !state.unit || state.unit.ask_turno !== false;
+const turnoField = () => asksTurno() ? `<h2>Em qual turno foi sua refeição?</h2>
+    <div class="tchips" role="radiogroup" aria-label="Turno da refeição">
+      ${TURNOS.map(t => `<button type="button" class="tchip" role="radio" aria-checked="false" data-t="${t}">${t}</button>`).join("")}
+    </div>` : "";
+function bindTurno(onChange){
+  state.turno = asksTurno() ? null : "Turno único";
+  document.querySelectorAll(".tchip").forEach(b => b.addEventListener("click", () => {
+    state.turno = b.dataset.t;
+    document.querySelectorAll(".tchip").forEach(x => { const on = x===b; x.classList.toggle("sel",on); x.setAttribute("aria-checked",on); });
+    onChange();
+  }));
+}
+const canSend = () => state.rating != null && !!state.turno;
 
 /* ---------- Foto no comentário ---------- */
 const PHOTO = { blob:null, url:null };
@@ -304,6 +324,7 @@ function anonView(msg){
   <div class="card">
     <h1>Responder sem cadastro</h1>
     <p class="muted">Sua resposta ajuda a melhorar o cardápio, mas <b>não conta para o sorteio</b> — só quem se cadastra concorre aos prêmios.</p>
+    ${turnoField()}
     <h2>Como estava sua refeição hoje?</h2>
     <div class="opts" role="radiogroup" aria-label="Avaliação da refeição">
       ${RATINGS.map(r => `<button type="button" class="opt" role="radio" aria-checked="false" style="--c:${r.c}" data-v="${r.v}"><span class="e">${r.e}</span><span class="t">${r.t}</span></button>`).join("")}
@@ -319,15 +340,16 @@ function anonView(msg){
   document.querySelectorAll(".opt").forEach(b => b.addEventListener("click", () => {
     state.rating = +b.dataset.v;
     document.querySelectorAll(".opt").forEach(x => { const on = x===b; x.classList.toggle("sel",on); x.setAttribute("aria-checked",on); });
-    $("#send").disabled = false;
+    $("#send").disabled = !canSend();
   }));
+  bindTurno(() => { $("#send").disabled = !canSend(); });
   $("#cm").addEventListener("input", e => $("#cnt").textContent = e.target.value.length + "/1000");
   bindPhoto();
   $("#send").addEventListener("click", async () => {
     const btn = $("#send"); btn.disabled = true; btn.textContent = "Enviando...";
     try {
       const ph = await uploadPhoto();
-      await api("submit_anonymous_response",{p_slug:slug,p_rating:state.rating,p_comment:$("#cm").value,p_code:savedCode(),p_photo:ph});
+      await api("submit_anonymous_response",{p_slug:slug,p_rating:state.rating,p_comment:$("#cm").value,p_code:savedCode(),p_photo:ph,p_turno:state.turno});
       photoReset();
       anonThanks();
     } catch(e){
@@ -385,6 +407,7 @@ function surveyTab(){
   }
   $("#tab").innerHTML = `
   <div class="card">
+    ${turnoField()}
     <h2>Como estava sua refeição hoje?</h2>
     <div class="opts" role="radiogroup" aria-label="Avaliação da refeição">
       ${RATINGS.map(r => `<button type="button" class="opt" role="radio" aria-checked="false" style="--c:${r.c}" data-v="${r.v}"><span class="e">${r.e}</span><span class="t">${r.t}</span></button>`).join("")}
@@ -399,15 +422,16 @@ function surveyTab(){
   document.querySelectorAll(".opt").forEach(b => b.addEventListener("click", () => {
     state.rating = +b.dataset.v;
     document.querySelectorAll(".opt").forEach(x => { const on = x===b; x.classList.toggle("sel",on); x.setAttribute("aria-checked",on); });
-    $("#send").disabled = false;
+    $("#send").disabled = !canSend();
   }));
+  bindTurno(() => { $("#send").disabled = !canSend(); });
   $("#cm").addEventListener("input", e => $("#cnt").textContent = e.target.value.length + "/1000");
   bindPhoto();
   $("#send").addEventListener("click", async () => {
     const btn = $("#send"); btn.disabled = true; btn.textContent = "Enviando...";
     try {
       const ph = await uploadPhoto();
-      await api("submit_response",{p_token:token(),p_rating:state.rating,p_comment:$("#cm").value,p_photo:ph});
+      await api("submit_response",{p_token:token(),p_rating:state.rating,p_comment:$("#cm").value,p_photo:ph,p_turno:state.turno});
       photoReset();
       state.justAnswered = true;
       state.status = await api("my_status",{p_token:token()});
