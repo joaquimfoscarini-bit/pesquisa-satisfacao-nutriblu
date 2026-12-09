@@ -128,7 +128,7 @@ const CODE_VAL_KEY = "ns_code_val";
 const state = { unit:null, status:null, tab:"survey", rating:null, comments:null, justAnswered:false };
 
 const curMonth = () => { const d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"); };
-const codeOk = () => { try { return localStorage.getItem(CODE_MONTH_KEY) === curMonth() && !!localStorage.getItem(CODE_VAL_KEY); } catch(e){ return false; } };
+const codeOk = () => { if (state.unit && state.unit.code_free) return true; try { return localStorage.getItem(CODE_MONTH_KEY) === curMonth() && !!localStorage.getItem(CODE_VAL_KEY); } catch(e){ return false; } };
 const savedCode = () => { try { return localStorage.getItem(CODE_VAL_KEY) || ""; } catch(e){ return ""; } };
 const setCodeOk = c => { try { localStorage.setItem(CODE_MONTH_KEY, curMonth()); localStorage.setItem(CODE_VAL_KEY, c); } catch(e){} };
 const clearCode = () => { try { localStorage.removeItem(CODE_MONTH_KEY); localStorage.removeItem(CODE_VAL_KEY); } catch(e){} };
