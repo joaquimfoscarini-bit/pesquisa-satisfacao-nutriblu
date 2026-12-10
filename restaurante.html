@@ -110,8 +110,10 @@ function view(html){ $("#view").innerHTML = html; window.scrollTo({top:0}); }
 function errBox(msg){ return msg ? `<div class="err" role="alert">${esc(msg)}</div>` : ""; }
 
 function hasTurno(){ return !state.survey || state.survey.ask_turno !== false; }
-function total(){ return hasTurno() ? 3 : 2; }
-function qn(step){ return hasTurno() ? step : step-1; }
+function hasFreq(){ return !state.survey || state.survey.ask_frequencia !== false; }
+function isSingle(){ return !!state.survey && !hasTurno() && !hasFreq(); }
+function total(){ return (hasTurno()?1:0) + (hasFreq()?1:0) + 1; }
+function qn(step){ return step - (hasTurno()?0:1) - (hasFreq()?0:(step>2?1:0)); }
 function progress(){
   const cur = qn(state.step);
   const dots = Array.from({length: total()}, (_, i) => i+1).map(n => {
@@ -134,6 +136,11 @@ async function boot(){
 }
 
 function renderClosed(){
+  const hoje = new Date(Date.now()-3*3600*1000).toISOString().slice(0,10);
+  if (state.survey.active && hoje < String(state.survey.opens_at).slice(0,10)) {
+    return view(`<div class="card hero"><div class="big">🗓️</div><h1 style="margin-top:12px">Esta pesquisa ainda não começou</h1>
+    <p class="muted">Ela abre em ${fmtDate(state.survey.opens_at)}. Volte nessa data para participar!</p></div>`);
+  }
   view(`<div class="card hero"><div class="big">⏳</div><h1 style="margin-top:12px">Pesquisa encerrada</h1>
     <p class="muted">O período desta pesquisa já terminou. Obrigado pelo interesse!</p></div>`);
 }
@@ -145,6 +152,7 @@ function renderAlreadyAnswered(){
 }
 
 function renderIntro(){
+  if (isSingle()) { state.step = 3; return renderStep3(); }
   if (!hasTurno()) { state.step = 2; return renderStep2(); }
   view(`
   <div class="card">
@@ -164,7 +172,7 @@ function renderIntro(){
     document.querySelectorAll("#opts1 .opt").forEach(x => x.classList.toggle("sel", x===b));
     $("#go1").disabled = false;
   }));
-  $("#go1").addEventListener("click", () => { state.step = 2; renderStep2(); });
+  $("#go1").addEventListener("click", () => { if (hasFreq()) { state.step = 2; renderStep2(); } else { state.step = 3; renderStep3(); } });
 }
 
 function renderStep2(){
@@ -190,30 +198,39 @@ function renderStep2(){
 }
 
 function renderStep3(msg){
+  const single = isSingle();
+  const custom = state.survey && state.survey.pergunta;
+  const req = !!(state.survey && state.survey.pergunta_obrigatoria);
+  const title = custom ? esc(state.survey.pergunta) : "Alguma sugestão de melhoria?";
+  const help = custom ? esc(state.survey.pergunta_ajuda || "") : `Elogio, crítica ou ideia — a gestão lê. <span style="font-weight:400">(opcional)</span>`;
+  const backBtn = single ? "" : `<button type="button" class="link" style="margin:-6px 0 10px;display:block" id="back2">&larr; Voltar</button>`;
   view(`
   <div class="card">
-    ${progress()}
-    <button type="button" class="link" style="margin:-6px 0 10px;display:block" id="back2">&larr; Voltar</button>
-    <div class="sub">Pergunta ${qn(3)} de ${total()}</div>
-    <h1>Alguma sugestão de melhoria?</h1>
-    <p class="muted">Elogio, crítica ou ideia — a gestão lê. <span style="font-weight:400">(opcional)</span></p>
+    ${single ? "" : progress()}
+    ${single ? `<div class="tag"><span class="ic">🤝</span>Queremos ouvir você</div>` : backBtn}
+    ${single ? "" : `<div class="sub">Pergunta ${qn(3)} de ${total()}</div>`}
+    <h1>${title}</h1>
+    <p class="muted">${help}</p>
     <textarea id="sug" maxlength="1000" placeholder="Escreva aqui...">${esc(state.sugestao)}</textarea>
     <div class="hint" id="cnt">${state.sugestao.length}/1000</div>
     <div id="msg">${errBox(msg)}</div>
-    <button class="btn" id="send">Enviar respostas</button>
+    <button class="btn" id="send" ${req && !state.sugestao.trim() ? "disabled" : ""}>Enviar resposta</button>
   </div>`);
-  $("#sug").addEventListener("input", e => { state.sugestao = e.target.value; $("#cnt").textContent = e.target.value.length + "/1000"; });
-  $("#back2").addEventListener("click", () => { state.step = 2; renderStep2(); });
+  $("#sug").addEventListener("input", e => {
+    state.sugestao = e.target.value; $("#cnt").textContent = e.target.value.length + "/1000";
+    if (req) $("#send").disabled = !e.target.value.trim();
+  });
+  if ($("#back2")) $("#back2").addEventListener("click", () => { if (hasFreq()) { state.step = 2; renderStep2(); } else { state.step = 1; renderIntro(); } });
   $("#send").addEventListener("click", async () => {
     const btn = $("#send"); btn.disabled = true; btn.textContent = "Enviando...";
     try {
-      await api("submit_custom_survey_response",{p_slug:slug,p_device_token:deviceToken(),p_turno:state.turno||"",p_frequencia:state.freq,p_sugestao:state.sugestao});
+      await api("submit_custom_survey_response",{p_slug:slug,p_device_token:deviceToken(),p_turno:state.turno||"",p_frequencia:state.freq||"",p_sugestao:state.sugestao});
       markDone();
       renderThanks();
     } catch(e){
       if (/já respondeu/.test(e.message)) { markDone(); return renderAlreadyAnswered(); }
       $("#msg").innerHTML = errBox(e.message);
-      btn.disabled = false; btn.textContent = "Enviar respostas";
+      btn.disabled = false; btn.textContent = "Enviar resposta";
     }
   });
 }
