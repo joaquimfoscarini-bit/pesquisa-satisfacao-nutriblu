@@ -69,6 +69,17 @@ textarea{min-height:110px;resize:vertical}
 .opt.sel{box-shadow:0 0 0 2.5px var(--c),0 6px 14px -6px rgba(34,48,28,.3)}
 .opt.sel .e{filter:none;transform:scale(1.12)}
 .opt.sel::after{content:"✓";position:absolute;top:6px;right:8px;color:var(--c);font-weight:800}
+.eopts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:4px}
+.eopt{border:1.5px solid var(--line);background:var(--cream);border-radius:14px;padding:16px 6px 14px;text-align:center;cursor:pointer;font:inherit;color:var(--ink);transition:all .15s;position:relative}
+.eopt .e{font-size:32px;line-height:1;display:block;margin-bottom:8px;filter:grayscale(.55);transition:filter .15s,transform .15s}
+.eopt .t{font-weight:700;font-size:13px;display:block}
+.eopt:hover .e{filter:none}
+.eopt.sel{box-shadow:0 0 0 2.5px var(--orange),0 6px 14px -6px rgba(34,48,28,.3)}
+.eopt.sel .e{filter:none;transform:scale(1.12)}
+.eopt.sel::after{content:"✓";position:absolute;top:6px;right:8px;color:var(--orange);font-weight:800}
+.ok{background:var(--wash-g);border:1px solid var(--line);color:var(--ink);padding:16px;border-radius:12px;margin-top:14px;font-size:15px}
+.ok b{color:var(--green)}
+@media (max-width:360px){.eopts{grid-template-columns:1fr}}
 .hero{text-align:center;padding:8px 0 4px}
 .hero .big{font-size:52px;line-height:1}
 .pill{display:inline-flex;align-items:center;gap:8px;background:var(--wash-g);color:var(--green);padding:7px 12px;border-radius:999px;font-weight:600;font-size:13.5px}
@@ -125,7 +136,14 @@ const slug = (new URLSearchParams(location.search).get("u") || "").toLowerCase()
 const TK = "ns_token_" + slug;
 const CODE_MONTH_KEY = "ns_code_month";
 const CODE_VAL_KEY = "ns_code_val";
-const state = { unit:null, status:null, tab:"survey", rating:null, comments:null, justAnswered:false };
+const state = { unit:null, status:null, tab:"survey", rating:null, comments:null, justAnswered:false, eggChoice:null };
+
+const EGG_CHOICES = [
+  { v:"cozido",  e:"🥚", t:"Ovo cozido" },
+  { v:"frito",   e:"🍳", t:"Ovo frito" },
+  { v:"omelete", e:"🧈", t:"Omelete" },
+];
+const showEggTab = () => !!(state.status && state.status.unit_slug === "blumenau");
 
 const curMonth = () => { const d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"); };
 const codeOk = () => { if (state.unit && state.unit.code_free) return true; try { return localStorage.getItem(CODE_MONTH_KEY) === curMonth() && !!localStorage.getItem(CODE_VAL_KEY); } catch(e){ return false; } };
@@ -385,10 +403,11 @@ function renderHome(){
   </div>
   <div class="tabs" role="tablist">
     <button class="${state.tab==="survey"?"on":""}" onclick="setTab('survey')">Pesquisa</button>
+    ${showEggTab()?`<button class="${state.tab==="egg"?"on":""}" onclick="setTab('egg')">🥚 Reserva</button>`:""}
     <button class="${state.tab==="comments"?"on":""}" onclick="setTab('comments')">Meus comentários${unread>0?`<span class="badge">${unread}</span>`:""}</button>
   </div>
   <div id="tab"></div>`);
-  state.tab === "survey" ? surveyTab() : commentsTab();
+  state.tab === "survey" ? surveyTab() : state.tab === "egg" ? eggTab() : commentsTab();
 }
 function setTab(t){ state.tab = t; renderHome(); }
 
@@ -441,6 +460,82 @@ function surveyTab(){
       if (/Sessão expirada/.test(e.message)) { setToken(null); return authView("login", e.message); }
       $("#msg").innerHTML = errBox(e.message);
       btn.disabled = false; btn.textContent = "Enviar resposta";
+    }
+  });
+}
+
+/* ---------- Reserva de ovo (Blumenau) ---------- */
+function eggClosedView(targetDate){
+  return `<div class="card">
+    <div class="tag"><span class="ic">🕕</span> Fora do horário</div>
+    <h2 style="margin-top:0">Reserva encerrada por hoje</h2>
+    <p class="muted">A reserva do ovo em substituição à proteína é feita até as <b>18:00</b>, de segunda a sexta, sempre para o próximo dia útil.</p>
+    <p class="muted">Volte amanhã antes das 18:00 para reservar para ${targetDate?fmtDate(targetDate):"o próximo dia"}.</p>
+  </div>`;
+}
+function eggFormView(targetDate){
+  const nome = (state.status && state.status.name) || "";
+  const mat = (state.status && state.status.matricula) || "";
+  return `<div class="card">
+    <div class="tag"><span class="ic">🥚</span> Reserva para amanhã</div>
+    <h2 style="margin-top:0">Troque a proteína por ovo</h2>
+    <p class="muted">Reserve até as <b>18:00</b> e amanhã (<b>${fmtDate(targetDate)}</b>) você recebe a opção escolhida no lugar da proteína do cardápio.</p>
+    <label for="ename">Seu nome</label>
+    <input type="text" id="ename" value="${esc(nome)}" placeholder="Nome completo" autocomplete="name">
+    <label for="emat">Matrícula</label>
+    <input type="text" id="emat" value="${esc(mat)}" placeholder="Sua matrícula" inputmode="numeric" autocomplete="off">
+    <label>Escolha a opção</label>
+    <div class="eopts" role="radiogroup" aria-label="Opção de ovo">
+      ${EGG_CHOICES.map(c => `<button type="button" class="eopt" role="radio" aria-checked="false" data-v="${c.v}"><span class="e">${c.e}</span><span class="t">${c.t}</span></button>`).join("")}
+    </div>
+    <div class="hint">Já reservou hoje? É só enviar de novo — a última escolha antes das 18:00 vale.</div>
+    <button class="btn" id="esend" disabled>Confirmar reserva</button>
+    <div id="emsg"></div>
+  </div>`;
+}
+function eggOkView(targetDate, choiceLabel){
+  return `<div class="card">
+    <div class="tag"><span class="ic">✓</span> Reserva confirmada</div>
+    <h2 style="margin-top:0">Tudo certo!</h2>
+    <div class="ok">Amanhã, <b>${fmtDate(targetDate)}</b>, sua refeição vem com <b>${esc(choiceLabel)}</b> no lugar da proteína do cardápio.</div>
+    <p class="muted" style="margin-top:14px">Mudou de ideia? Você pode enviar uma nova escolha até as 18:00 de hoje.</p>
+    <button class="btn alt" id="eback">Alterar escolha</button>
+  </div>`;
+}
+async function eggTab(){
+  $("#tab").innerHTML = `<div class="spin"></div>`;
+  let win;
+  try { win = await api("egg_reservation_window", { p_slug: slug }); }
+  catch(e){ $("#tab").innerHTML = `<div class="card">${errBox(e.message)}</div>`; return; }
+
+  if (!win.open){ $("#tab").innerHTML = eggClosedView(win.target_date); return; }
+
+  $("#tab").innerHTML = eggFormView(win.target_date);
+  state.eggChoice = null;
+  const send = $("#esend");
+  const checkReady = () => { send.disabled = !(state.eggChoice && $("#ename").value.trim() && $("#emat").value.trim()); };
+  document.querySelectorAll(".eopt").forEach(b => b.addEventListener("click", () => {
+    state.eggChoice = b.dataset.v;
+    document.querySelectorAll(".eopt").forEach(x => { const on = x===b; x.classList.toggle("sel",on); x.setAttribute("aria-checked",on); });
+    checkReady();
+  }));
+  $("#ename").addEventListener("input", checkReady);
+  $("#emat").addEventListener("input", checkReady);
+  checkReady();
+
+  send.addEventListener("click", async () => {
+    send.disabled = true; send.textContent = "Enviando...";
+    $("#emsg").innerHTML = "";
+    try{
+      const r = await api("submit_egg_reservation", {
+        p_slug: slug, p_matricula: $("#emat").value.trim(), p_name: $("#ename").value.trim(), p_choice: state.eggChoice
+      });
+      const label = (EGG_CHOICES.find(c => c.v === state.eggChoice) || {}).t || state.eggChoice;
+      $("#tab").innerHTML = eggOkView(r.target_date, label);
+      $("#eback").addEventListener("click", eggTab);
+    }catch(e){
+      $("#emsg").innerHTML = errBox(e.message);
+      send.disabled = false; send.textContent = "Confirmar reserva";
     }
   });
 }
